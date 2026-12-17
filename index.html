@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Anas — Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,400&family=Oswald:wght@200..700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --wall: #2C2933;
+      --ink: #F2ECE2;
+      --ink-60: rgba(242, 236, 226, 0.6);
+      --ink-35: rgba(242, 236, 226, 0.35);
+      --ink-15: rgba(242, 236, 226, 0.15);
+      --chip-on: #F3B562;
+      --chip-ink: #1F1D24;
+      --drawer: #34303D;
+      --page: #231F29;
+      --band: #2A2631;
+      --mat: #B8893E;
+      --pill: #F2ECE2;
+      --pill-ink: #1F1D24;
+      --accent: #F2ECE2;
+      --accent-ink: #1F1D24;
+      --add-hover: #E2D8C8;
+      --toggle: #F2ECE2;
+      --toggle-ink: #1F1D24;
+      --toggle-bg: rgba(38, 35, 44, 0.42);
+      --danger: #E06C65;
+      --input-bg: rgba(242, 236, 226, 0.06);
+      --intro-bg: #0B0C0E;
+      --intro-glow: rgba(243, 181, 98, 0.18);
+
+      --u: min(100vw / 1440, 100vh / 900);
+      --w: calc(100vw / 1440);
+
+      --serif: "Newsreader", Georgia, serif;
+      --mono: "DM Mono", ui-monospace, monospace;
+      --cond: "Oswald", "Arial Narrow", sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --wall: #EFEAE1;
+      --ink: #1E1B22;
+      --ink-60: rgba(30, 27, 34, 0.64);
+      --ink-35: rgba(30, 27, 34, 0.32);
+      --ink-15: rgba(30, 27, 34, 0.14);
+      --chip-on: #B8893E;
+      --chip-ink: #FAF7F2;
+      --drawer: #FAF6F0;
+      --page: #F4EFE6;
+      --band: #EAE3D7;
+      --mat: #B8893E;
+      --pill: #1E1B22;
+      --pill-ink: #F4EFE6;
+      --accent: #1E1B22;
+      --accent-ink: #F4EFE6;
+      --add-hover: #35303C;
+      --toggle: #1E1B22;
+      --toggle-ink: #F4EFE6;
+      --toggle-bg: rgba(244, 239, 230, 0.68);
+      --danger: #B83A33;
+      --input-bg: rgba(30, 27, 34, 0.05);
+      --intro-bg: #F1EFEA;
+      --intro-glow: rgba(184, 137, 62, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--wall);
+      color: var(--ink);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background 0.45s ease, color 0.45s ease;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    input, textarea, select {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      outline: 0;
+    }
+
+    /* ========= Intro Splash Screen (5s) ========= */
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--intro-bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      clip-path: inset(0 0 0 0);
+      transition:
+        clip-path 1.05s cubic-bezier(0.76, 0, 0.24, 1),
+        opacity 0.9s ease,
+        background 0.45s ease;
+    }
+
+    .intro-screen.exit {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-screen.exit .intro-title-wrap {
+      transform: translateY(-48px) scale(0.96);
+      opacity: 0;
+      filter: blur(8px);
+    }
+
+    .intro-title-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 0 2vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.7s ease, filter 0.7s ease;
+    }
+
+    .intro-title {
+      margin: 0;
+      font-family: "Archivo Black", "Arial Black", sans-serif;
+      font-weight: 900;
+      font-size: clamp(44px, 12.6vw, 240px);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.14em;
+      user-select: none;
+    }
+
+    .intro-word {
+      display: inline-block;
+      overflow: hidden;
+      padding: 0.04em 0.02em;
+    }
+
+    .intro-word span {
+      display: inline-block;
+      background: linear-gradient(180deg, #6B7785 0%, #8E9CAD 48%, #DCE5F0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      transform: translateY(112%);
+      opacity: 0;
+      animation: introWordIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: var(--wd, 0.2s);
+    }
+
+    html[data-theme="light"] .intro-word span {
+      background: linear-gradient(180deg, #525B68 0%, #2C313A 52%, #111318 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @keyframes introWordIn {
+      from {
+        transform: translateY(112%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0%);
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .intro-title {
+        font-size: clamp(40px, 13.5vw, 96px);
+        flex-wrap: wrap;
+        white-space: normal;
+        line-height: 0.94;
+        gap: 0.12em;
+      }
+    }
+
+    .intro-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--ink-15);
+    }
+
+    .intro-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--chip-on);
+      animation: introBar 5000ms linear forwards;
+    }
+
+    @keyframes introBar {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* ========= Floating Side Control (Theme) ========= */
+    .side-controls {
+      position: fixed;
+      right: max(16px, calc(26 * var(--u)));
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-fab {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-35);
+      background: var(--toggle-bg);
+      color: var(--ink);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      transition:
+        transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+    }
+
+    .theme-fab:hover {
+      transform: scale(1.08);
+      background: var(--ink);
+      color: var(--wall);
+      border-color: var(--ink);
+    }
+
+    .theme-fab svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .theme-fab .icon-sun { display: none; }
+    html[data-theme="light"] .theme-fab .icon-moon { display: none; }
+    html[data-theme="light"] .theme-fab .icon-sun { display: block; }
+
+    /* ========= Mask reveal helpers ========= */
+    .mask {
+      display: block;
+      overflow: hidden;
+    }
+
+    .mask-inner {
+      display: block;
+      transform: translateY(105%);
+      will-change: transform;
+    }
+
+    .intro-run .mask-inner {
+      animation: lineRise 1000ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      animation-delay: var(--d, 250ms);
+    }
+
+    @keyframes lineRise {
+      from { transform: translateY(105%); }
+      to { transform: translateY(0%); }
+    }
+
+    /* ========= Gallery ========= */
+    main#gallery {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      background: var(--wall);
+    }
+
+    main#gallery.dragging {
+      cursor: grabbing;
+    }
+
+    main#gallery.pointer {
+      cursor: pointer;
+    }
+
+    main#gallery canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* ========= Gallery UI ========= */
+    .gui {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .gui.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .gui > * {
+      pointer-events: auto;
+    }
+
+    .gui-arrows {
+      position: absolute;
+      left: calc(27 * var(--u));
+      top: calc(262 * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(10 * var(--u));
+    }
+
+    .arrow-btn {
+      width: max(36px, calc(50 * var(--u)));
+      height: max(36px, calc(50 * var(--u)));
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      background: var(--toggle-bg);
+      backdrop-filter: blur(6px);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .arrow-btn:hover {
+      background: var(--ink);
+      color: var(--wall);
+    }
+
+    .arrow-btn svg {
+      width: max(16px, calc(20 * var(--u)));
+      height: max(16px, calc(20 * var(--u)));
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .gui-hint {
+      position: absolute;
+      right: calc(27 * var(--u));
+      bottom: calc(229 * var(--u));
+      text-align: right;
+      font-family: var(--mono);
+      font-size: max(11px, calc(10 * var(--u)));
+      letter-spacing: 0.12em;
+      line-height: 1.65;
+      text-transform: uppercase;
+      color: var(--ink);
+      pointer-events: none;
+    }
+
+    .gui-toggle {
+      position: absolute;
+      right: calc(29 * var(--u));
+      bottom: calc(174 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--ink-35);
+      border-radius: 99px;
+      padding: calc(2 * var(--u));
+      gap: calc(2 * var(--u));
+      background: var(--toggle-bg);
+      backdrop-filter: blur(6px);
+    }
+
+    .toggle-btn {
+      font-family: var(--mono);
+      font-size: max(11px, calc(9.5 * var(--u)));
+      letter-spacing: 0.12em;
+      height: max(24px, calc(22 * var(--u)));
+      padding: 0 calc(14 * var(--u));
+      border-radius: 99px;
+      color: var(--ink);
+      transition: background 0.2s ease, color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .toggle-btn.active {
+      background: var(--toggle);
+      color: var(--toggle-ink);
+    }
+
+    .gui-caption {
+      position: absolute;
+      left: calc(25 * var(--u));
+      bottom: calc(30 * var(--u));
+      pointer-events: none;
+    }
+
+    .gui-caption button {
+      pointer-events: auto;
+    }
+
+    .caption-kicker {
+      font-family: var(--mono);
+      font-size: max(11px, calc(11.5 * var(--u)));
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      width: max-content;
+      margin: 0 0 calc(10 * var(--u)) calc(3 * var(--u));
+      color: var(--ink);
+    }
+
+    .headline-row {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .caption-headline {
+      margin: 0;
+      font-family: var(--cond);
+      font-weight: 600;
+      font-size: calc(164 * var(--u));
+      line-height: 0.82;
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+      text-transform: uppercase;
+      transform: scaleX(0.855);
+      transform-origin: bottom left;
+    }
+
+    .caption-enter {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      margin-bottom: calc(9 * var(--u));
+      font-family: var(--mono);
+      font-size: max(11px, calc(11 * var(--u)));
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: calc(2 * var(--u));
+      min-height: 24px;
+      display: inline-flex;
+      align-items: flex-end;
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+    }
+
+    .caption-enter:hover {
+      opacity: 0.72;
+    }
+
+    /* ========= OPEN PROJECT pill ========= */
+    .open-pill {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 22;
+      background: var(--pill);
+      color: var(--pill-ink);
+      font-family: var(--mono);
+      font-size: max(11px, calc(10 * var(--u)));
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: calc(7 * var(--u)) calc(13 * var(--u));
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .open-pill.show {
+      opacity: 1;
+    }
+
+    .open-pill.small-active {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* ========= Flyer ========= */
+    .flyer {
+      position: fixed;
+      z-index: 35;
+      pointer-events: none;
+      transform-origin: top left;
+      will-change: transform;
+      box-shadow: 0 0 0 calc(10 * var(--w)) var(--mat);
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* ========= Artwork display helper ========= */
+    .art-box {
+      background-repeat: no-repeat;
+      background-color: #1f1c24;
+      background-position: center;
+    }
+
+    .art-box.custom-img {
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+    }
+
+    /* ========= Floating Top-Left Back Pill (for subpages only) ========= */
+    .subpage-bar {
+      position: sticky;
+      top: 0;
+      z-index: 18;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(18px, calc(26 * var(--w))) max(20px, calc(48 * var(--w)));
+      background: linear-gradient(180deg, var(--page) 65%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .subpage-bar > * {
+      pointer-events: auto;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 99px;
+      border: 1px solid var(--ink-35);
+      background: var(--toggle-bg);
+      backdrop-filter: blur(8px);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .back-pill:hover {
+      background: var(--ink);
+      color: var(--wall);
+      border-color: var(--ink);
+    }
+
+    /* ========= Project Detail Page ========= */
+    section#page {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      background: var(--page);
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease, background 0.45s ease;
+    }
+
+    section#page.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .page-grid {
+      padding: calc(36 * var(--w)) calc(96 * var(--w)) 0 calc(96 * var(--w));
+      display: grid;
+      grid-template-columns: minmax(280px, calc(460 * var(--w))) 1fr;
+      gap: calc(80 * var(--w));
+      align-items: start;
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .page-left {
+      position: sticky;
+      top: 90px;
+    }
+
+    .page-art-wrap {
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 3 / 4.08;
+      box-shadow:
+        0 0 0 calc(10 * var(--w)) var(--mat),
+        0 18px 48px rgba(0, 0, 0, 0.28);
+      background: #1d1b24;
+    }
+
+    .page-art {
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.15s ease;
+    }
+
+    .page-art.hidden-for-fly {
+      opacity: 0;
+    }
+
+    .page-right {
+      padding-top: 12px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .page-right.show {
+      opacity: 1;
+    }
+
+    .page-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--chip-on);
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--cond);
+      font-weight: 600;
+      font-size: clamp(38px, 5vw, 68px);
+      line-height: 0.96;
+      text-transform: uppercase;
+    }
+
+    .page-meta-line {
+      margin-top: 12px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(17px, 1.5vw, 22px);
+      color: var(--ink-60);
+    }
+
+    .page-desc {
+      margin: 28px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(16px, 1.35vw, 19px);
+      line-height: 1.7;
+      color: var(--ink);
+      max-width: 600px;
+      white-space: pre-line;
+    }
+
+    .page-actions {
+      margin-top: 38px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .visit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 52px;
+      padding: 0 32px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--cond);
+      font-weight: 500;
+      font-size: 17px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .visit-btn:hover {
+      background: var(--add-hover);
+      transform: translateY(-2px);
+    }
+
+    .visit-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .edit-this-btn {
+      height: 52px;
+      padding: 0 22px;
+      border: 1px solid var(--ink-35);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .edit-this-btn:hover {
+      border-color: var(--ink);
+      background: var(--input-bg);
+    }
+
+    .page-url-preview {
+      margin-top: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-60);
+      word-break: break-all;
+    }
+
+    /* ========= Collection / More Projects band ========= */
+    .collection-band {
+      margin-top: calc(80 * var(--w));
+      background: var(--band);
+      padding: 46px max(20px, calc(48 * var(--w))) 80px;
+      opacity: 0;
+      transition: opacity 0.25s ease, background 0.45s ease;
+    }
+
+    .collection-band.show {
+      opacity: 1;
+    }
+
+    .band-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .band-title {
+      margin: 0 0 32px;
+      font-family: var(--cond);
+      font-weight: 600;
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    .band-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 210px));
+      gap: 36px;
+    }
+
+    /* ========= Project Card ========= */
+    .print-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      flex: 0 0 auto;
+    }
+
+    .card-art {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      box-shadow: 0 0 0 7px var(--mat);
+      background: #1d1b24;
+      transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+      will-change: transform;
+    }
+
+    .print-card:hover .card-art {
+      transform: translateY(-4px);
+    }
+
+    .card-title {
+      margin-top: 16px;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .card-artist {
+      margin-top: 2px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--ink-60);
+    }
+
+    .card-price {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-60);
+    }
+
+    /* ========= List view ========= */
+    section#list {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      background: var(--page);
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease, background 0.45s ease;
+    }
+
+    section#list.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .list-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px max(20px, calc(48 * var(--w))) 90px;
+    }
+
+    .list-title {
+      margin: 0 0 38px;
+      font-family: var(--cond);
+      font-weight: 600;
+      font-size: clamp(30px, 3.6vw, 46px);
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      column-gap: 36px;
+      row-gap: 44px;
+    }
+
+    /* ========= Toast ========= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--pill);
+      color: var(--pill-ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 120;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ========= Desktop-width portrait screens ========= */
+    @media (min-width: 820px) and (max-aspect-ratio: 1/1) {
+      .caption-headline {
+        font-size: calc(140 * var(--u));
+      }
+    }
+
+    /* ========= Small-screen layout ========= */
+    @media (max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px) {
+      :root {
+        --u: 1px;
+        --w: 1px;
+      }
+
+      .side-controls {
+        top: 16px;
+        right: 16px;
+        transform: none;
+        flex-direction: row-reverse;
+        gap: 10px;
+      }
+
+      .theme-fab {
+        width: 42px;
+        height: 42px;
+      }
+
+      .gui-hint {
+        top: 72px;
+        bottom: auto;
+        left: 16px;
+        right: 16px;
+        text-align: left;
+        font-size: 11px;
+      }
+
+      .gui-caption {
+        left: 14px;
+        bottom: 98px;
+      }
+
+      .caption-kicker {
+        font-size: 11px;
+        margin: 0 0 8px 2px;
+      }
+
+      .headline-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .caption-headline {
+        font-size: min(22vw, 17vh);
+        line-height: 0.85;
+        white-space: normal;
+        max-width: 90vw;
+      }
+
+      .caption-enter {
+        position: static;
+        margin-top: 12px;
+        margin-bottom: 0;
+        left: auto !important;
+      }
+
+      .gui-arrows {
+        top: auto;
+        left: 16px;
+        bottom: 24px;
+        flex-direction: row;
+        gap: 10px;
+      }
+
+      .arrow-btn {
+        width: 44px;
+        height: 44px;
+      }
+
+      .gui-toggle {
+        right: 16px;
+        bottom: 30px;
+        padding: 2px;
+        gap: 2px;
+      }
+
+      .toggle-btn {
+        height: 26px;
+        padding: 0 12px;
+        font-size: 11px;
+      }
+
+      .page-grid {
+        padding: 12px 20px 0;
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .page-left {
+        position: static;
+        display: flex;
+        justify-content: center;
+      }
+
+      .page-art-wrap {
+        max-width: 400px;
+        box-shadow: 0 0 0 8px var(--mat), 0 14px 36px rgba(0, 0, 0, 0.25);
+      }
+
+      .list-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 18px;
+        row-gap: 28px;
+      }
+
+      .band-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .gui-hint { display: none; }
+      .gui-caption { bottom: 18px; }
+      .caption-headline { font-size: min(13vw, 24vh); white-space: nowrap; }
+      .gui-arrows { left: auto; right: 16px; bottom: 18px; }
+      .gui-toggle { top: 68px; bottom: auto; right: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.001ms !important;
+      }
+      .mask-inner { transform: none !important; }
+    }
+  </style>
+</head>
+<body class="intro-active">
+
+  <!-- Standalone 5s Intro Page -->
+  <div class="intro-screen" id="introScreen" role="presentation">
+    <div class="intro-title-wrap">
+      <h1 class="intro-title" aria-label="HI, I'M ANAS">
+        <span class="intro-word"><span style="--wd:0.18s">HI,</span></span>
+        <span class="intro-word"><span style="--wd:0.36s">I'M</span></span>
+        <span class="intro-word"><span style="--wd:0.54s">ANAS</span></span>
+      </h1>
+    </div>
+    <div class="intro-progress"><div class="intro-progress-bar"></div></div>
+  </div>
+
+  <!-- Floating Side Circle Controls (Always Visible Across Site) -->
+  <div class="side-controls">
+    <button class="theme-fab" id="themeBtn" aria-label="Toggle dark and light mode" title="Dark / Light Mode">
+      <svg class="icon-moon" viewBox="0 0 24 24">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 3D Gallery -->
+  <main id="gallery" aria-label="Anas 3D portfolio gallery"></main>
+
+  <!-- Gallery UI -->
+  <div class="gui" id="gui">
+    <div class="gui-arrows">
+      <button class="arrow-btn" id="prevBtn" aria-label="Previous project">
+        <svg viewBox="0 0 24 24">
+          <path d="M19 12H5"></path>
+          <path d="M11 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+      <button class="arrow-btn" id="nextBtn" aria-label="Next project">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12h14"></path>
+          <path d="M13 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="gui-hint" id="guiHint">
+      <span class="mask"><span class="mask-inner" style="--d:180ms" id="hintLine1">Scroll or drag to walk round</span></span>
+      <span class="mask"><span class="mask-inner" style="--d:240ms" id="hintLine2">Click a project to look closer</span></span>
+    </div>
+
+    <div class="gui-toggle" role="tablist" aria-label="View mode">
+      <button class="toggle-btn active" id="toggleGallery" role="tab" aria-selected="true">GALLERY</button>
+      <button class="toggle-btn" id="toggleList" role="tab" aria-selected="false">LIST</button>
+    </div>
+
+    <div class="gui-caption">
+      <div class="caption-kicker">
+        <span class="mask"><span class="mask-inner" style="--d:300ms">PORTFOLIO OF ANAS</span></span>
+      </div>
+      <div class="headline-row">
+        <h2 class="caption-headline" id="headline">
+          <span class="mask"><span class="mask-inner" style="--d:360ms">MY WORKS</span></span>
+        </h2>
+        <button class="caption-enter" id="enterCollection">
+          <span class="mask"><span class="mask-inner" style="--d:420ms">VIEW ALL PROJECTS →</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPEN PROJECT pill -->
+  <div class="open-pill" id="openPill" aria-hidden="true">OPEN PROJECT</div>
+
+  <!-- Project Detail Page -->
+  <section id="page" aria-label="Project details">
+    <div class="subpage-bar">
+      <button class="back-pill" id="pageBackBtn">← Back to hall</button>
+    </div>
+
+    <div class="page-grid">
+      <div class="page-left">
+        <div class="page-art-wrap" id="pageArtWrap">
+          <div class="page-art art-box" id="pageArt"></div>
+        </div>
+      </div>
+
+      <div class="page-right" id="pageRight">
+        <div class="page-kicker" id="pageCategory"></div>
+        <h2 class="page-title" id="pageTitle"></h2>
+        <div class="page-meta-line" id="pageYear"></div>
+        <p class="page-desc" id="pageDesc"></p>
+
+        <div class="page-actions">
+          <a class="visit-btn" id="pageVisitLink" href="https://example.com" target="_blank" rel="noopener noreferrer">
+            <span>Visit Site</span>
+            <svg viewBox="0 0 24 24">
+              <path d="M7 17L17 7"></path>
+              <path d="M8 7h9v9"></path>
+            </svg>
+          </a>
+        </div>
+        <div class="page-url-preview" id="pageUrlPreview"></div>
+      </div>
+    </div>
+
+    <div class="collection-band" id="collectionBand">
+      <div class="band-inner">
+        <h3 class="band-title">MORE PROJECTS</h3>
+        <div class="band-row" id="bandRow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- List view -->
+  <section id="list" aria-label="All projects">
+    <div class="subpage-bar">
+      <button class="back-pill" id="listBackBtn">← Back to hall</button>
+    </div>
+    <div class="list-wrap">
+      <h2 class="list-title">ALL PROJECTS</h2>
+      <div class="list-grid" id="listGrid"></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ========= Firebase Config =========
+    // Replace these values with your real Firebase project config
+    // (same config you paste into cms.html).
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB0i2ITJBzuQ_hVDKjWUqrUmwFUlWOGLXY",
+      authDomain: "anas-portfolio-8c24f.firebaseapp.com",
+      projectId: "anas-portfolio-8c24f",
+      storageBucket: "anas-portfolio-8c24f.firebasestorage.app",
+      messagingSenderId: "752076326717",
+      appId: "1:752076326717:web:1ca25f8400da4c47d2e754",
+      measurementId: "G-7422WK9PBG"
+    };
+
+    const FB_CONFIG_KEY = 'anas_firebase_config_v1';
+    const FIRESTORE_COLLECTION = 'projects';
+
+    function getActiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(FB_CONFIG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.projectId && parsed.apiKey) return parsed;
+        }
+      } catch (_) {}
+      if (DEFAULT_FIREBASE_CONFIG.projectId && DEFAULT_FIREBASE_CONFIG.apiKey) {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    // ========= Default Sheet Fallback =========
+    const SHEET_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_135004_ea641fdd-5fce-4f49-b21e-971e0612822f.png&w=1744&q=85';
+    const SHEET_W = 1744;
+    const SHEET_H = 2336;
+    const COLS = [[0, 576], [588, 1159], [1169, 1743]];
+    const ROWS = [[0, 767], [778, 1536], [1546, 2335]];
+
+    function getSheetCrop(idx) {
+      const i = ((idx % 9) + 9) % 9;
+      const c = COLS[i % 3];
+      const r = ROWS[Math.floor(i / 3)];
+      return {
+        x: c[0] + 6,
+        y: r[0] + 6,
+        w: c[1] - c[0] - 12,
+        h: r[1] - r[0] - 12,
+      };
+    }
+
+    const STORAGE_KEY = 'anas_portfolio_projects_v1';
+    const THEME_KEY = 'anas_portfolio_theme_v1';
+
+    const DEFAULT_PROJECTS = [
+      { id: 'p0', title: 'Lantern Ghost', category: 'Interactive 3D Site', year: 2024, url: 'https://example.com/lantern-ghost', image: '', sheetIndex: 0, desc: 'An atmospheric 3D gallery showcase with curved corridor navigation, soft candlelit illumination, and smooth WebGL camera transitions.' },
+      { id: 'p1', title: 'Lady in Lilac', category: 'Editorial Website', year: 2024, url: 'https://example.com/lady-in-lilac', image: '', sheetIndex: 1, desc: 'A calm editorial web experience designed around serif typography, generous negative space, and responsive story-driven sections.' },
+      { id: 'p2', title: 'The Swing', category: 'Brand Landing Page', year: 2023, url: 'https://example.com/the-swing', image: '', sheetIndex: 2, desc: 'A modern landing page for a botanical studio featuring playful micro-interactions, custom reveals, and mobile-first layouts.' },
+      { id: 'p3', title: 'Mirror Guest', category: 'Web Application', year: 2024, url: 'https://example.com/mirror-guest', image: '', sheetIndex: 3, desc: 'A creative digital product platform with live filtering, minimalist visual hierarchy, and instant state synchronization.' },
+      { id: 'p4', title: 'Night Tea', category: 'E-Commerce Store', year: 2023, url: 'https://example.com/night-tea', image: '', sheetIndex: 4, desc: 'An artisan tea storefront built with refined product cards, smooth slide-in cart drawer, and distraction-free checkout.' },
+      { id: 'p5', title: 'The Stairs', category: 'Creative Portfolio', year: 2024, url: 'https://example.com/the-stairs', image: '', sheetIndex: 5, desc: 'An architectural portfolio website highlighting spatial depth, smooth scrolling sequences, and high-contrast visual pacing.' },
+      { id: 'p6', title: 'Moon Visitor', category: 'Design System', year: 2022, url: 'https://example.com/moon-visitor', image: '', sheetIndex: 6, desc: 'A responsive component library and documentation site crafted for dark-first and light-first digital interfaces.' },
+      { id: 'p7', title: 'Candle Hour', category: 'Campaign Microsite', year: 2024, url: 'https://example.com/candle-hour', image: '', sheetIndex: 7, desc: 'An interactive launch microsite combining ambient lighting gradients, timed storytelling, and crisp typographic contrast.' },
+      { id: 'p8', title: 'Last Waltz', category: 'Exhibition Site', year: 2023, url: 'https://example.com/last-waltz', image: '', sheetIndex: 8, desc: 'A digital exhibition catalogue built to showcase curated visual collections with fluid transitions across desktop and mobile.' },
+    ];
+
+    function loadProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return DEFAULT_PROJECTS.map((p) => ({ ...p }));
+    }
+
+    function saveProjects() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+      } catch (_) {
+        showToast('Image too large for local storage');
+      }
+    }
+
+    let projects = loadProjects();
+
+    // ========= State =========
+    const SMALL_MQ = window.matchMedia('(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)');
+    const REDUCED_MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const isSmall = () => SMALL_MQ.matches;
+    const isPortraitSmall = () => isSmall() && window.innerHeight > window.innerWidth;
+    const isReduced = () => REDUCED_MQ.matches;
+
+    const state = {
+      view: 'gallery', // 'gallery' | 'page' | 'list'
+      currentIndex: 0,
+      lastIndex: 0,
+      detailsTimer: null,
+      introDone: false,
+      theme: 'dark',
+    };
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') state.theme = savedTheme;
+    } catch (_) {}
+
+    // ========= DOM Refs =========
+    const $ = (s) => document.querySelector(s);
+    const introScreenEl = $('#introScreen');
+    const themeBtnEl = $('#themeBtn');
+    const galleryEl = $('#gallery');
+    const guiEl = $('#gui');
+    const openPillEl = $('#openPill');
+    const pageEl = $('#page');
+    const pageArtWrapEl = $('#pageArtWrap');
+    const pageArtEl = $('#pageArt');
+    const pageRightEl = $('#pageRight');
+    const collectionBandEl = $('#collectionBand');
+    const listEl = $('#list');
+    const listGridEl = $('#listGrid');
+    const bandRowEl = $('#bandRow');
+    const toastEl = $('#toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    // ========= Artwork Box Helper (supports custom image URL/DataURL or sheet crop) =========
+    function applyProjectArt(el, project) {
+      if (!el || !project) return;
+      el.dataset.projId = project.id;
+
+      if (project.image) {
+        el.classList.add('custom-img');
+        el.style.backgroundImage = `url("${project.image}")`;
+        el.style.backgroundSize = 'cover';
+        el.style.backgroundPosition = 'center';
+        el.style.backgroundRepeat = 'no-repeat';
+        return;
+      }
+
+      el.classList.remove('custom-img');
+      const rect = el.getBoundingClientRect();
+      const W = rect.width || el.offsetWidth;
+      const H = rect.height || el.offsetHeight;
+      if (W <= 0 || H <= 0) return;
+
+      const { x, y, w, h } = getSheetCrop(project.sheetIndex ?? 0);
+      const sx = W / w;
+      const sy = H / h;
+      el.style.backgroundImage = `url("${SHEET_URL}")`;
+      el.style.backgroundRepeat = 'no-repeat';
+      el.style.backgroundSize = `${SHEET_W * sx}px ${SHEET_H * sy}px`;
+      el.style.backgroundPosition = `${-x * sx}px ${-y * sy}px`;
+    }
+
+    function recomputeAllCrops() {
+      document.querySelectorAll('.art-box[data-proj-id]').forEach((el) => {
+        const proj = projects.find((p) => p.id === el.dataset.projId);
+        if (proj) applyProjectArt(el, proj);
+      });
+    }
+
+    function positionEnterLink() {
+      const enter = $('#enterCollection');
+      const headline = $('#headline');
+      if (!enter || !headline) return;
+      if (isSmall()) {
+        enter.style.left = '';
+        return;
+      }
+      const u = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
+      const rowRect = headline.parentElement.getBoundingClientRect();
+      const hRect = headline.getBoundingClientRect();
+      enter.style.left = `${(hRect.right - rowRect.left) + 26 * u}px`;
+    }
+
+    // ========= Cards, List & More Projects =========
+    function createProjectCard(index) {
+      const p = projects[index];
+      const btn = document.createElement('button');
+      btn.className = 'print-card';
+      btn.innerHTML = `
+        <div class="card-art art-box" data-proj-id="${p.id}"></div>
+        <div class="card-title">${escapeHtml(p.title)}</div>
+        <div class="card-artist">${escapeHtml(p.category || 'Web Project')}</div>
+        <div class="card-price">${p.year || ''}</div>
+      `;
+      btn.addEventListener('click', () => {
+        const art = btn.querySelector('.card-art');
+        openProjectPage(index, art.getBoundingClientRect());
+      });
+      return btn;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderList() {
+      listGridEl.innerHTML = '';
+      projects.forEach((_, i) => listGridEl.appendChild(createProjectCard(i)));
+      requestAnimationFrame(recomputeAllCrops);
+    }
+
+    function renderMoreProjects(currentIdx) {
+      bandRowEl.innerHTML = '';
+      const count = Math.min(4, projects.length);
+      for (let off = 1; off <= count; off++) {
+        const idx = (currentIdx + off) % projects.length;
+        bandRowEl.appendChild(createProjectCard(idx));
+      }
+      requestAnimationFrame(recomputeAllCrops);
+    }
+
+    // ========= View Transitions =========
+    function syncGuiVisibility() {
+      const hideGui = state.view === 'page' || state.view === 'list';
+      guiEl.classList.toggle('hidden', hideGui);
+      $('#toggleGallery').classList.toggle('active', state.view !== 'list');
+      $('#toggleList').classList.toggle('active', state.view === 'list');
+      $('#toggleGallery').setAttribute('aria-selected', String(state.view !== 'list'));
+      $('#toggleList').setAttribute('aria-selected', String(state.view === 'list'));
+      if (hideGui) openPillEl.classList.remove('show', 'small-active');
+    }
+
+    function openList() {
+      clearTimeout(state.detailsTimer);
+      pageEl.classList.remove('open');
+      listEl.classList.add('open');
+      listEl.scrollTop = 0;
+      state.view = 'list';
+      syncGuiVisibility();
+      renderList();
+    }
+
+    function normalizeUrl(u) {
+      const trimmed = (u || '').trim();
+      if (!trimmed) return '#';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return `https://${trimmed}`;
+    }
+
+    function openProjectPage(index, fromRect = null) {
+      clearTimeout(state.detailsTimer);
+      const safeIdx = ((index % projects.length) + projects.length) % projects.length;
+      state.currentIndex = safeIdx;
+      state.lastIndex = safeIdx;
+
+      const p = projects[safeIdx];
+      $('#pageCategory').textContent = p.category || 'Portfolio Project';
+      $('#pageTitle').textContent = p.title;
+      $('#pageYear').textContent = p.year ? `Completed in ${p.year}` : '';
+      $('#pageDesc').textContent = p.desc;
+      const href = normalizeUrl(p.url);
+      $('#pageVisitLink').href = href;
+      $('#pageUrlPreview').textContent = href !== '#' ? href : '';
+
+      pageArtEl.dataset.projId = p.id;
+      renderMoreProjects(safeIdx);
+
+      const delayMs = isReduced() ? 0 : 280;
+      pageRightEl.classList.toggle('show', delayMs === 0);
+      collectionBandEl.classList.toggle('show', delayMs === 0);
+
+      pageEl.scrollTop = 0;
+      listEl.classList.remove('open');
+      pageEl.classList.add('open');
+      state.view = 'page';
+      syncGuiVisibility();
+
+      requestAnimationFrame(() => {
+        applyProjectArt(pageArtEl, p);
+        const toRect = pageArtWrapEl.getBoundingClientRect();
+
+        if (fromRect && fromRect.width > 8 && !isReduced()) {
+          pageArtEl.classList.add('hidden-for-fly');
+          const flyer = document.createElement('div');
+          flyer.className = 'flyer art-box';
+          flyer.style.left = `${toRect.left}px`;
+          flyer.style.top = `${toRect.top}px`;
+          flyer.style.width = `${toRect.width}px`;
+          flyer.style.height = `${toRect.height}px`;
+          document.body.appendChild(flyer);
+          applyProjectArt(flyer, p);
+
+          const dx = fromRect.left - toRect.left;
+          const dy = fromRect.top - toRect.top;
+          const sx = fromRect.width / toRect.width;
+          const sy = fromRect.height / toRect.height;
+
+          const anim = flyer.animate(
+            [
+              { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+              { transform: 'translate(0px, 0px) scale(1, 1)' },
+            ],
+            {
+              duration: 320,
+              easing: 'cubic-bezier(0.25, 0.75, 0.25, 1)',
+              fill: 'forwards',
+            }
+          );
+          anim.onfinish = () => {
+            pageArtEl.classList.remove('hidden-for-fly');
+            flyer.remove();
+          };
+        } else {
+          pageArtEl.classList.remove('hidden-for-fly');
+        }
+      });
+
+      if (delayMs > 0) {
+        state.detailsTimer = setTimeout(() => {
+          pageRightEl.classList.add('show');
+          collectionBandEl.classList.add('show');
+        }, delayMs);
+      }
+    }
+
+    function goGallery() {
+      clearTimeout(state.detailsTimer);
+      const wasSubpage = state.view === 'page' || state.view === 'list';
+      pageEl.classList.remove('open');
+      listEl.classList.remove('open');
+      state.view = 'gallery';
+      syncGuiVisibility();
+
+      if (wasSubpage && outerPrintMeshes.length > 0) {
+        const candidates = outerPrintMeshes.filter((m) => m.userData.projIdx === state.lastIndex);
+        let best = candidates[0];
+        let bestDiff = Infinity;
+        for (const c of candidates) {
+          const d = Math.abs(shortestAngleDiff(c.userData.angle, pose.th));
+          if (d < bestDiff) {
+            bestDiff = d;
+            best = c;
+          }
+        }
+        if (best) startFocus(best);
+      }
+    }
+
+    $('#toggleGallery').addEventListener('click', goGallery);
+    $('#toggleList').addEventListener('click', openList);
+    $('#enterCollection').addEventListener('click', openList);
+    $('#pageBackBtn').addEventListener('click', goGallery);
+    $('#listBackBtn').addEventListener('click', goGallery);
+
+    // ========= Live Sync (Firebase Firestore + Local Fallback) =========
+    function syncAllViewsAfterDataChange() {
+      projectMatCache.clear();
+      labelTexCache.clear();
+      rebuildHallMaterials();
+      renderList();
+      if (state.view === 'page') {
+        const safeIdx = Math.min(state.currentIndex, Math.max(0, projects.length - 1));
+        if (projects.length > 0) openProjectPage(safeIdx, null);
+      }
+    }
+
+    async function initFirebaseLiveSync() {
+      const cfg = getActiveFirebaseConfig();
+      if (!cfg) return;
+      try {
+        const [{ initializeApp }, { getFirestore, collection, onSnapshot, query, orderBy }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+        ]);
+        const app = initializeApp(cfg);
+        const db = getFirestore(app);
+        const q = query(collection(db, FIRESTORE_COLLECTION), orderBy('order', 'asc'));
+
+        onSnapshot(
+          q,
+          (snapshot) => {
+            if (snapshot.empty) return;
+            const live = [];
+            snapshot.forEach((doc) => {
+              const d = doc.data();
+              live.push({
+                id: doc.id,
+                title: d.title || 'Untitled Project',
+                category: d.category || 'Web Project',
+                year: d.year || '',
+                url: d.url || '#',
+                desc: d.desc || '',
+                image: d.image || '',
+                sheetIndex: typeof d.sheetIndex === 'number' ? d.sheetIndex : (live.length % 9),
+                order: typeof d.order === 'number' ? d.order : live.length,
+              });
+            });
+            projects = live;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); } catch (_) {}
+            syncAllViewsAfterDataChange();
+          },
+          (err) => {
+            console.warn('Firestore snapshot error, using local fallback:', err);
+          }
+        );
+      } catch (err) {
+        console.warn('Firebase init failed, using local fallback:', err);
+      }
+    }
+
+    // Listen to localStorage updates when testing index.html + cms.html in same browser
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        projects = loadProjects();
+        syncAllViewsAfterDataChange();
+      }
+      if (e.key === FB_CONFIG_KEY) {
+        initFirebaseLiveSync();
+      }
+    });
+
+    // ========= 3D Scene (three.js) =========
+    const R = 18;
+    const RIN = 12.2;
+    const H = 6.2;
+    const PW = 1.36;
+    const PH = 1.36 * 763 / 567;
+    const PY = 1.95;
+    const OUTER_COUNT = 36;
+    const INNER_COUNT = 24;
+    const STEP = (Math.PI * 2) / OUTER_COUNT;
+
+    function getWalkOffset() {
+      return isPortraitSmall() ? 0.14 + 0.9 * STEP : 0.14;
+    }
+
+    function getWalkPose() {
+      if (isPortraitSmall()) {
+        return { r: 15.4, yaw: -0.42, y: 1.90, pitch: -0.10 };
+      }
+      return { r: 15.6, yaw: -0.30, y: 1.92, pitch: -0.12 };
+    }
+
+    function getFocusPose(wall) {
+      if (isPortraitSmall()) {
+        return wall === 'outer'
+          ? { r: 18 - 5.2, yaw: Math.PI / 2, y: PY - 1.05, pitch: 0 }
+          : { r: 12.2 + 5.2, yaw: -Math.PI / 2, y: PY - 1.05, pitch: 0 };
+      }
+      return wall === 'outer'
+        ? { r: 18 - 4.26, yaw: Math.PI / 2, y: PY - 0.52, pitch: 0 }
+        : { r: 12.2 + 4.26, yaw: -Math.PI / 2, y: PY - 0.52, pitch: 0 };
+    }
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    galleryEl.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#26232C');
+    scene.fog = new THREE.Fog('#26232C', 10, 46);
+
+    const camera = new THREE.PerspectiveCamera(
+      window.innerWidth >= window.innerHeight ? 56 : 70,
+      window.innerWidth / window.innerHeight,
+      0.05,
+      100
+    );
+
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+    function makeVerticalGradient(stops) {
+      const c = document.createElement('canvas');
+      c.width = 4;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 256, 0, 0);
+      stops.forEach(([pos, col]) => g.addColorStop(pos, col));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 4, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeFloorTexture(isLight) {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+      const r0 = 512 * (RIN / R);
+      const g = ctx.createRadialGradient(512, 512, r0, 512, 512, 512);
+      if (isLight) {
+        g.addColorStop(0, '#DCD4C7');
+        g.addColorStop(0.55, '#EAE3D7');
+        g.addColorStop(1, '#DDD5C8');
+        ctx.fillStyle = '#DCD4C7';
+      } else {
+        g.addColorStop(0, '#16141A');
+        g.addColorStop(0.55, '#1F1D24');
+        g.addColorStop(1, '#18161C');
+        ctx.fillStyle = '#16141A';
+      }
+      ctx.fillRect(0, 0, 1024, 1024);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 1024);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeGlowTexture(isLight) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.save();
+      ctx.translate(128, 186);
+      ctx.scale(1, 1.3);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 128);
+      if (isLight) {
+        g.addColorStop(0, 'rgba(245,212,155,0.62)');
+        g.addColorStop(0.32, 'rgba(245,212,155,0.34)');
+        g.addColorStop(0.66, 'rgba(245,212,155,0.10)');
+        g.addColorStop(1, 'rgba(245,212,155,0)');
+      } else {
+        g.addColorStop(0, 'rgba(255,196,120,0.95)');
+        g.addColorStop(0.32, 'rgba(255,196,120,0.59)');
+        g.addColorStop(0.66, 'rgba(255,196,120,0.19)');
+        g.addColorStop(1, 'rgba(255,196,120,0)');
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, 128, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.globalCompositeOperation = 'destination-in';
+      const m = ctx.createLinearGradient(0, 0, 0, 512);
+      m.addColorStop(0, 'rgba(255,255,255,1)');
+      m.addColorStop(0.4, 'rgba(255,255,255,1)');
+      m.addColorStop(0.7, 'rgba(255,255,255,0.16)');
+      m.addColorStop(0.9, 'rgba(255,255,255,0)');
+      m.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = m;
+      ctx.fillRect(0, 0, 256, 512);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeShadowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 128 * 0.25, 128, 128, 128);
+      g.addColorStop(0, 'rgba(0,0,0,0.45)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const outerWallMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
+    const outerWall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 160, 1, true), outerWallMat);
+    outerWall.position.y = H / 2;
+    scene.add(outerWall);
+
+    const innerWallMat = new THREE.MeshBasicMaterial({ side: THREE.FrontSide });
+    const innerWall = new THREE.Mesh(new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true), innerWallMat);
+    innerWall.position.y = H / 2;
+    scene.add(innerWall);
+
+    const floorMat = new THREE.MeshBasicMaterial({});
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 160), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const ceilingMat = new THREE.MeshBasicMaterial({ color: '#211E26', side: THREE.BackSide });
+    const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 160), ceilingMat);
+    ceiling.rotation.x = -Math.PI / 2;
+    ceiling.position.y = H;
+    scene.add(ceiling);
+
+    const glowMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: true });
+    const shadowMat = new THREE.MeshBasicMaterial({ map: makeShadowTexture(), transparent: true, depthWrite: false });
+    const frameMat = new THREE.MeshBasicMaterial({ color: '#B8893E' });
+
+    const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.06);
+    const printGeo = new THREE.PlaneGeometry(PW, PH);
+    const shadowGeo = new THREE.PlaneGeometry(1.25 * PW, 1.18 * PH);
+    const labelGeo = new THREE.PlaneGeometry(0.92, 0.92 * 260 / 640);
+
+    function makeCurvedGlowGeo(rr, sign) {
+      const geo = new THREE.PlaneGeometry(1.75 * PW, 1.6 * PH, 32, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        pos.setZ(i, sign * (rr - Math.sqrt(Math.max(0, rr * rr - x * x))));
+      }
+      pos.needsUpdate = true;
+      return geo;
+    }
+
+    const outerGlowGeo = makeCurvedGlowGeo(17.98, 1);
+    const innerGlowGeo = makeCurvedGlowGeo(12.22, -1);
+
+    // Wall print groups
+    const wallSlots = [];
+    const printMeshes = [];
+    const outerPrintMeshes = [];
+
+    function addWallPrint(wall, angle, slotIndex) {
+      const radius = wall === 'outer' ? 17.98 : 12.22;
+      const group = new THREE.Group();
+      const px = radius * Math.cos(angle);
+      const pz = radius * Math.sin(angle);
+      group.position.set(px, 0, pz);
+      if (wall === 'outer') group.lookAt(0, 0, 0);
+      else group.lookAt(px * 2, 0, pz * 2);
+
+      const glow = new THREE.Mesh(wall === 'outer' ? outerGlowGeo : innerGlowGeo, glowMat);
+      glow.position.set(0, PY + 0.276 * PH, 0.005);
+      group.add(glow);
+
+      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+      shadow.position.set(0.05, PY - 0.06, 0.01);
+      group.add(shadow);
+
+      const frame = new THREE.Mesh(frameGeo, frameMat);
+      frame.position.set(0, PY, 0.045);
+      group.add(frame);
+
+      const printMesh = new THREE.Mesh(printGeo, new THREE.MeshBasicMaterial({ color: '#1e1b23' }));
+      printMesh.position.set(0, PY, 0.077);
+      printMesh.userData = { wall, angle, slotIndex, projIdx: 0 };
+      group.add(printMesh);
+
+      const labelMesh = new THREE.Mesh(labelGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+      labelMesh.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.42, 0.02);
+      group.add(labelMesh);
+
+      scene.add(group);
+      printMeshes.push(printMesh);
+      if (wall === 'outer') outerPrintMeshes.push(printMesh);
+      wallSlots.push({ printMesh, labelMesh, wall, slotIndex });
+    }
+
+    for (let s = 0; s < OUTER_COUNT; s++) addWallPrint('outer', s * (Math.PI * 2 / OUTER_COUNT), s);
+    for (let k = 0; k < INNER_COUNT; k++) addWallPrint('inner', (k + 0.5) * (Math.PI * 2 / INNER_COUNT), k + 4);
+
+    // Load default artwork sheet texture
+    let baseSheetTexture = null;
+    const texLoader = new THREE.TextureLoader();
+    texLoader.setCrossOrigin('anonymous');
+    texLoader.load(SHEET_URL, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      baseSheetTexture = tex;
+      rebuildHallMaterials();
+    });
+
+    const projectMatCache = new Map();
+    const labelTexCache = new Map();
+
+    function getProjectPrintMaterial(p) {
+      const cacheKey = `${p.id}|${p.image || p.sheetIndex}`;
+      if (projectMatCache.has(cacheKey)) return projectMatCache.get(cacheKey);
+
+      let mat;
+      if (p.image) {
+        mat = new THREE.MeshBasicMaterial({ color: '#2b2833' });
+        const img = new Image();
+        if (!p.image.startsWith('data:')) {
+          img.crossOrigin = 'anonymous';
+        }
+        img.onload = () => {
+          const t = new THREE.Texture(img);
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = maxAniso;
+          t.needsUpdate = true;
+          if (mat.map) mat.map.dispose();
+          mat.map = t;
+          mat.color.set('#ffffff');
+          mat.needsUpdate = true;
+        };
+        img.onerror = () => {
+          if (baseSheetTexture) {
+            const t = baseSheetTexture.clone();
+            const { x, y, w, h } = getSheetCrop(p.sheetIndex ?? 0);
+            t.repeat.set(w / SHEET_W, h / SHEET_H);
+            t.offset.set(x / SHEET_W, 1 - (y + h) / SHEET_H);
+            t.colorSpace = THREE.SRGBColorSpace;
+            t.anisotropy = maxAniso;
+            t.needsUpdate = true;
+            mat.map = t;
+            mat.color.set('#ffffff');
+            mat.needsUpdate = true;
+          }
+        };
+        img.src = p.image;
+      } else if (baseSheetTexture) {
+        const t = baseSheetTexture.clone();
+        const { x, y, w, h } = getSheetCrop(p.sheetIndex ?? 0);
+        t.repeat.set(w / SHEET_W, h / SHEET_H);
+        t.offset.set(x / SHEET_W, 1 - (y + h) / SHEET_H);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = maxAniso;
+        t.needsUpdate = true;
+        mat = new THREE.MeshBasicMaterial({ map: t, color: '#ffffff' });
+      } else {
+        return new THREE.MeshBasicMaterial({ color: '#1e1b23' });
+      }
+
+      projectMatCache.set(cacheKey, mat);
+      return mat;
+    }
+
+    function getProjectLabelMaterial(p) {
+      const isLight = state.theme === 'light';
+      const inkMain = isLight ? '#1E1B22' : '#F2ECE2';
+      const inkSub = isLight ? 'rgba(30,27,34,0.7)' : 'rgba(242,236,226,0.7)';
+      const key = `${p.id}|${p.title}|${p.category}|${p.year}|${state.theme}`;
+      if (labelTexCache.has(key)) return labelTexCache.get(key);
+
+      const c = document.createElement('canvas');
+      c.width = 640;
+      c.height = 260;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 640, 260);
+      ctx.fillStyle = inkMain;
+      ctx.font = '500 54px "Newsreader", Georgia, serif';
+      ctx.fillText((p.title || '').slice(0, 22), 30, 82);
+      ctx.font = 'italic 400 44px "Newsreader", Georgia, serif';
+      ctx.fillText((p.category || 'Project').slice(0, 26), 30, 148);
+      ctx.fillStyle = inkSub;
+      ctx.font = '400 30px "DM Mono", ui-monospace, monospace';
+      ctx.fillText(`${p.year || ''} · PROJECT`, 30, 212);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+      labelTexCache.set(key, mat);
+      return mat;
+    }
+
+    function rebuildHallMaterials() {
+      const len = projects.length;
+      wallSlots.forEach((slot) => {
+        const projIdx = slot.slotIndex % len;
+        const p = projects[projIdx];
+        slot.printMesh.userData.projIdx = projIdx;
+        slot.printMesh.material = getProjectPrintMaterial(p);
+        slot.labelMesh.material = getProjectLabelMaterial(p);
+      });
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+
+      const isLight = theme === 'light';
+      const bg = isLight ? '#EFEAE1' : '#26232C';
+      scene.background = new THREE.Color(bg);
+      scene.fog = new THREE.Fog(bg, 10, 46);
+
+      if (outerWallMat.map) outerWallMat.map.dispose();
+      outerWallMat.map = makeVerticalGradient(isLight ? [
+        [0, '#DDD6C9'],
+        [0.2, '#F3EEE5'],
+        [0.6, '#F4EFE6'],
+        [0.86, '#EAE3D7'],
+        [1, '#D5CDC0'],
+      ] : [
+        [0, '#1C1A21'],
+        [0.2, '#2A2730'],
+        [0.6, '#2A2730'],
+        [0.86, '#25222B'],
+        [1, '#18161C'],
+      ]);
+      outerWallMat.needsUpdate = true;
+
+      if (innerWallMat.map) innerWallMat.map.dispose();
+      innerWallMat.map = makeVerticalGradient(isLight ? [
+        [0, '#E0D9CC'],
+        [0.3, '#F6F2EA'],
+        [0.8, '#EFEAE1'],
+        [1, '#D8D0C3'],
+      ] : [
+        [0, '#1E1C23'],
+        [0.3, '#2E2B35'],
+        [0.8, '#2A2730'],
+        [1, '#1A181F'],
+      ]);
+      innerWallMat.needsUpdate = true;
+
+      if (floorMat.map) floorMat.map.dispose();
+      floorMat.map = makeFloorTexture(isLight);
+      floorMat.needsUpdate = true;
+
+      ceilingMat.color.set(isLight ? '#E7E0D4' : '#211E26');
+
+      if (glowMat.map) glowMat.map.dispose();
+      glowMat.map = makeGlowTexture(isLight);
+      glowMat.needsUpdate = true;
+
+      labelTexCache.clear();
+      rebuildHallMaterials();
+    }
+
+    themeBtnEl.addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    // Apply initial theme & fonts
+    applyTheme(state.theme);
+    document.fonts.ready.then(() => {
+      labelTexCache.clear();
+      rebuildHallMaterials();
+      positionEnterLink();
+    });
+
+    // ========= Intro 5s Splash Screen Sequence =========
+    const initialWalk = getWalkPose();
+    const initialOffset = getWalkOffset();
+
+    const pose = {
+      th: initialOffset + (isReduced() ? 0 : 0.16),
+      r: initialWalk.r - (isReduced() ? 0 : 0.35),
+      yaw: initialWalk.yaw,
+      y: initialWalk.y,
+      pitch: initialWalk.pitch,
+    };
+
+    let targetTh = initialOffset;
+    let focusedMesh = null;
+    let hoveredMesh = null;
+    let glide = null;
+    let introAnim = null;
+
+    function finishIntroSplash() {
+      if (state.introDone) return;
+      state.introDone = true;
+      introScreenEl.classList.add('exit');
+      document.body.classList.remove('intro-active');
+      document.body.classList.add('intro-run');
+      positionEnterLink();
+
+      const wp = getWalkPose();
+      const d = getWalkOffset();
+      if (isReduced()) {
+        pose.th = d;
+        pose.r = wp.r;
+        pose.yaw = wp.yaw;
+        pose.y = wp.y;
+        pose.pitch = wp.pitch;
+        targetTh = d;
+      } else {
+        introAnim = {
+          fromTh: d + 0.16,
+          fromR: wp.r - 0.35,
+          toTh: d,
+          toR: wp.r,
+          start: performance.now(),
+          dur: 1400,
+        };
+      }
+
+      setTimeout(() => {
+        introScreenEl.style.display = 'none';
+      }, 1150);
+    }
+
+    // Exactly 5 seconds intro duration
+    setTimeout(finishIntroSplash, 5000);
+
+    // ========= Camera Pose & Interactions =========
+    function shortestAngleDiff(targetAngle, currentAngle) {
+      let diff = (targetAngle - currentAngle) % (Math.PI * 2);
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      return diff;
+    }
+
+    function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+    function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+
+    function updateHintText(focused) {
+      $('#hintLine1').textContent = focused ? 'Click the project to open it' : 'Scroll or drag to walk round';
+      $('#hintLine2').textContent = focused ? 'Esc or click away to step back' : 'Click a project to look closer';
+    }
+
+    function startFocus(mesh) {
+      focusedMesh = mesh;
+      state.lastIndex = mesh.userData.projIdx;
+      const fp = getFocusPose(mesh.userData.wall);
+      const bestTh = pose.th + shortestAngleDiff(mesh.userData.angle, pose.th);
+      updateHintText(true);
+      introAnim = null;
+
+      if (isReduced()) {
+        pose.th = bestTh;
+        pose.r = fp.r;
+        pose.yaw = fp.yaw;
+        pose.y = fp.y;
+        pose.pitch = fp.pitch;
+        glide = null;
+      } else {
+        glide = {
+          from: { ...pose },
+          to: { th: bestTh, r: fp.r, yaw: fp.yaw, y: fp.y, pitch: fp.pitch },
+          start: performance.now(),
+          dur: 950,
+        };
+      }
+    }
+
+    function stepBackToWalk() {
+      if (!focusedMesh) return;
+      focusedMesh = null;
+      updateHintText(false);
+      openPillEl.classList.remove('show', 'small-active');
+      const wp = getWalkPose();
+      targetTh = pose.th + getWalkOffset();
+
+      if (isReduced()) {
+        pose.th = targetTh;
+        pose.r = wp.r;
+        pose.yaw = wp.yaw;
+        pose.y = wp.y;
+        pose.pitch = wp.pitch;
+        glide = null;
+      } else {
+        glide = {
+          from: { ...pose },
+          to: { th: targetTh, r: wp.r, yaw: wp.yaw, y: wp.y, pitch: wp.pitch },
+          start: performance.now(),
+          dur: 950,
+        };
+      }
+    }
+
+    function applyCamera() {
+      const { th, r, yaw, y, pitch } = pose;
+      const px = r * Math.cos(th);
+      const pz = r * Math.sin(th);
+      camera.position.set(px, y, pz);
+      const dx = Math.cos(yaw) * Math.sin(th) + Math.sin(yaw) * Math.cos(th);
+      const dz = Math.cos(yaw) * -Math.cos(th) + Math.sin(yaw) * Math.sin(th);
+      camera.lookAt(px + dx, y + pitch, pz + dz);
+    }
+
+    function projectMeshScreenRect(mesh) {
+      mesh.updateWorldMatrix(true, false);
+      const hw = PW / 2;
+      const hh = PH / 2;
+      const corners = [
+        new THREE.Vector3(-hw, -hh, 0),
+        new THREE.Vector3(hw, -hh, 0),
+        new THREE.Vector3(hw, hh, 0),
+        new THREE.Vector3(-hw, hh, 0),
+      ];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      corners.forEach((v) => {
+        v.applyMatrix4(mesh.matrixWorld).project(camera);
+        const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        minX = Math.min(minX, sx);
+        maxX = Math.max(maxX, sx);
+        minY = Math.min(minY, sy);
+        maxY = Math.max(maxY, sy);
+      });
+      return { left: minX, top: minY, width: maxX - minX, height: maxY - minY };
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
+    function pickPrint(clientX, clientY) {
+      pointerNdc.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNdc.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(printMeshes, false);
+      return hits.length > 0 ? hits[0].object : null;
+    }
+
+    window.addEventListener('wheel', (e) => {
+      if (!state.introDone || state.view !== 'gallery') return;
+      e.preventDefault();
+      if (focusedMesh) stepBackToWalk();
+      introAnim = null;
+      const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      targetTh -= delta * 0.0016;
+      if (isReduced()) pose.th = targetTh;
+    }, { passive: false });
+
+    let dragActive = false, dragStartX = 0, dragStartY = 0, dragStartTh = 0, dragMoved = false;
+
+    galleryEl.addEventListener('pointerdown', (e) => {
+      if (!state.introDone || state.view !== 'gallery') return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragActive = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragStartTh = targetTh;
+      galleryEl.setPointerCapture?.(e.pointerId);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!state.introDone || state.view !== 'gallery') return;
+      if (dragActive) {
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (!dragMoved && Math.hypot(dx, dy) > 6) {
+          dragMoved = true;
+          galleryEl.classList.add('dragging');
+          if (focusedMesh) {
+            dragStartTh = pose.th + getWalkOffset();
+            stepBackToWalk();
+          }
+          introAnim = null;
+        }
+        if (dragMoved) {
+          const factor = isSmall() ? 0.0042 : 0.0022;
+          targetTh = dragStartTh + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * factor;
+          if (isReduced()) pose.th = targetTh;
+        }
+        return;
+      }
+
+      if (e.pointerType === 'mouse') {
+        hoveredMesh = pickPrint(e.clientX, e.clientY);
+        galleryEl.classList.toggle('pointer', Boolean(hoveredMesh));
+        if (focusedMesh && hoveredMesh === focusedMesh && !isSmall()) {
+          openPillEl.style.left = `${e.clientX}px`;
+          openPillEl.style.top = `${e.clientY}px`;
+          openPillEl.classList.add('show');
+        } else if (!isSmall()) {
+          openPillEl.classList.remove('show');
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!dragActive) return;
+      dragActive = false;
+      galleryEl.classList.remove('dragging');
+      if (dragMoved || !state.introDone || state.view !== 'gallery') return;
+
+      const hit = pickPrint(e.clientX, e.clientY);
+      if (hit) {
+        if (focusedMesh === hit) {
+          openProjectPage(hit.userData.projIdx, projectMeshScreenRect(hit));
+        } else {
+          startFocus(hit);
+        }
+      } else if (focusedMesh) {
+        stepBackToWalk();
+      }
+    });
+
+    openPillEl.addEventListener('click', () => {
+      if (focusedMesh && state.view === 'gallery') {
+        openProjectPage(focusedMesh.userData.projIdx, projectMeshScreenRect(focusedMesh));
+      }
+    });
+
+    function stepSlot(dir) {
+      if (!state.introDone || state.view !== 'gallery') return;
+      if (focusedMesh) stepBackToWalk();
+      introAnim = null;
+      const d = getWalkOffset();
+      targetTh = (Math.round((targetTh - d) / STEP) - dir) * STEP + d;
+      if (isReduced()) pose.th = targetTh;
+    }
+
+    $('#nextBtn').addEventListener('click', () => stepSlot(1));
+    $('#prevBtn').addEventListener('click', () => stepSlot(-1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.view === 'page' || state.view === 'list') goGallery();
+        else if (focusedMesh) stepBackToWalk();
+        return;
+      }
+      if (!state.introDone || state.view !== 'gallery') return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepSlot(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepSlot(-1);
+      }
+    });
+
+    function onResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.fov = w >= h ? 56 : 70;
+      camera.updateProjectionMatrix();
+      positionEnterLink();
+      recomputeAllCrops();
+      if (!focusedMesh && !glide && !introAnim) {
+        const wp = getWalkPose();
+        pose.r = wp.r;
+        pose.yaw = wp.yaw;
+        pose.y = wp.y;
+        pose.pitch = wp.pitch;
+      }
+    }
+    window.addEventListener('resize', onResize);
+
+    // ========= Render Loop =========
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (introAnim) {
+        const t = Math.min(1, (now - introAnim.start) / introAnim.dur);
+        const e = easeOutExpo(t);
+        pose.th = introAnim.fromTh + (introAnim.toTh - introAnim.fromTh) * e;
+        pose.r = introAnim.fromR + (introAnim.toR - introAnim.fromR) * e;
+        if (t >= 1) {
+          targetTh = introAnim.toTh;
+          introAnim = null;
+        }
+      } else if (glide) {
+        const t = Math.min(1, (now - glide.start) / glide.dur);
+        pose.th = glide.from.th + (glide.to.th - glide.from.th) * easeOutQuart(t);
+        pose.yaw = glide.from.yaw + (glide.to.yaw - glide.from.yaw) * easeOutQuad(t);
+        pose.r = glide.from.r + (glide.to.r - glide.from.r) * easeOutCubic(t);
+        pose.y = glide.from.y + (glide.to.y - glide.from.y) * easeOutCubic(t);
+        pose.pitch = glide.from.pitch + (glide.to.pitch - glide.from.pitch) * easeOutCubic(t);
+        if (t >= 1) glide = null;
+      } else if (!focusedMesh) {
+        if (isReduced()) pose.th = targetTh;
+        else pose.th += (targetTh - pose.th) * (1 - Math.exp(-dt / 0.36));
+      }
+
+      applyCamera();
+      renderer.render(scene, camera);
+
+      if (isSmall() && focusedMesh && state.view === 'gallery') {
+        const rect = projectMeshScreenRect(focusedMesh);
+        openPillEl.style.left = `${rect.left + rect.width * 0.5}px`;
+        openPillEl.style.top = `${rect.top + rect.height * 0.55}px`;
+        openPillEl.classList.add('show', 'small-active');
+      } else if (isSmall()) {
+        openPillEl.classList.remove('show', 'small-active');
+      }
+    }
+
+    // ========= Init =========
+    renderList();
+    positionEnterLink();
+    initFirebaseLiveSync();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
